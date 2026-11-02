@@ -115,7 +115,7 @@ th:first-child{background:var(--surface-2)}
 tr:last-child td{border-bottom:0}
 .hint{font-size:12.5px;color:var(--muted)}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);z-index:20}
-nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:62px}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);height:62px}
 nav.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--muted)}
 nav.tabs svg{width:22px;height:22px}
 nav.tabs button[aria-current="page"]{color:var(--accent);font-weight:600}
@@ -133,6 +133,7 @@ nav.tabs button[aria-current="page"]{color:var(--accent);font-weight:600}
   <div class="in">
     <button data-act="tab" data-v="tra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11a3 3 0 0 1 3 3v12H7a3 3 0 0 1-3-3z"/><path d="M8 9h6M8 13h6"/></svg>Tra cứu</button>
     <button data-act="tab" data-v="btct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1"/><circle cx="9" cy="17" r="1.3"/><circle cx="15" cy="17" r="1.3"/><circle cx="9" cy="7" r="1.3"/><circle cx="15" cy="7" r="1.3"/></svg>BTCT</button>
+    <button data-act="tab" data-v="mong"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v7M14 3v7"/><path d="M5 10h14v4H5z"/><path d="M7 14v7M12 14v7M17 14v7"/></svg>Móng</button>
     <button data-act="tab" data-v="thep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 4h14M5 20h14M12 4v16"/></svg>Thép</button>
     <button data-act="tab" data-v="tien"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 17h18"/><path d="M5 17V9M19 17V9"/><path d="M5 9c4 4 10 4 14 0"/></svg>Tiện ích</button>
     <button data-act="tab" data-v="so"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h10l3 3v15H6z"/><path d="M9 10h7M9 14h7M9 18h4"/></svg>Sổ tính</button>
@@ -209,6 +210,50 @@ const SCREENS={
       S_('grade','Mác thép',OPT.steel,'S355'),S_('formed','Ống/hộp',[['hot','Cán nóng'],['cold','Tạo hình nguội']],'hot',{when:v=>v.type==='CHS'||v.type==='RHS'}),
       F('L','Chiều dài L','m',4),F('Ky','K trục khỏe','',1),F('Kz','K trục yếu','',1)],
     help:'K: khớp-khớp 1,0 · ngàm-khớp 0,7 · ngàm-ngàm 0,5 · côngxôn 2,0',draw:drawSection},
+  padFooting:{tab:'mong',ic:'MĐ',title:'Móng đơn',ds:'Nền R, p max/min, chọc thủng, thép đáy',codes:['TCVN'],fn:K.padFooting,
+    fields:[G('Tải tiêu chuẩn tại đỉnh móng'),F('N','N','kN',600),F('M','M (theo cạnh l)','kNm',80),F('H','H','kN',20),F('n','Hệ số vượt tải TB n','',1.15),
+      G('Kích thước'),F('b','Cạnh ngắn b','m',2),F('l','Cạnh dài l','m',2.6),F('h','Chiều sâu chôn móng','m',1.5),F('hm','Chiều cao móng hm','mm',500),F('bc','Cột bc','mm',300),F('lc','Cột lc (theo l)','mm',400),F('cover','Lớp bảo vệ đáy','mm',50),
+      G('Đất nền (trị tính toán)'),F('phi','φII','°',16),F('c','cII','kPa',15),F('g2','γII dưới đáy','kN/m³',18.5),F('g1','γ′II trên đáy','kN/m³',18),
+      S_('soil','Loại đất (m1)',K.SOIL_M,'g6',{full:true}),S_('ktc','ktc',[[1,'1,0 – thí nghiệm trực tiếp'],[1.1,'1,1 – bảng tra']],1.1),F('gtb','γtb móng + đất','kN/m³',20),
+      G('Vật liệu'),S_('conc','Bê tông',OPT.conc,'B25'),S_('steel','Thép',OPT.rebar,'CB400-V'),S_('D','Thép đáy',[[12,'Φ12'],[14,'Φ14'],[16,'Φ16'],[18,'Φ18'],[20,'Φ20']],14)],
+    help:'TCVN 9362:2012 (nền) + TCVN 5574:2018 (chọc thủng). Chưa kiểm lún.',draw:drawPad},
+  pileSPT:{tab:'mong',ic:'SPT',title:'Sức chịu tải cọc theo SPT',ds:'TCVN 10304:2025 Phụ lục D',codes:['TCVN'],fn:K.pileSPT,
+    fields:[S_('type','Loại cọc',[['dong','Cọc đóng (ép)'],['nhoi','Cọc nhồi'],['khoan','Cọc khoan']],'dong'),S_('shape','Tiết diện',[['round','Tròn'],['sq','Vuông']],'round'),F('d','Đường kính / cạnh','mm',300),F('Rvl','Sức chịu tải vật liệu','kN',1100),
+      G('Mũi cọc'),F('Nb','N̄ quanh mũi','',25),S_('tipSoil','Đất mũi',[['sand','Đất rời'],['clay','Đất dính']],'sand'),F('cub','cu mũi (trống = 6,25N)','kPa',''),F('eta','η hiệu quả mũi','',1,{when:v=>v.type==='dong'}),
+      G('Lớp 1'),F('h1','Dày','m',12),S_('s1','Loại',[['clay','Dính'],['sand','Rời']],'clay'),F('N1','N SPT','',2),
+      G('Lớp 2'),F('h2','Dày','m',10),S_('s2','Loại',[['clay','Dính'],['sand','Rời']],'clay'),F('N2','N SPT','',8),
+      G('Lớp 3'),F('h3','Dày','m',8),S_('s3','Loại',[['clay','Dính'],['sand','Rời']],'sand'),F('N3','N SPT','',18),
+      G('Lớp 4'),F('h4','Dày','m',''),S_('s4','Loại',[['clay','Dính'],['sand','Rời']],'sand'),F('N4','N SPT','',''),
+      G('Hệ số & tải'),F('gk','γk','',1.5),S_('gn','γn',[[1,'C1 – 1,0'],[1.15,'C2 – 1,15'],[1.2,'C3 – 1,20']],1.15),F('Nd','Tải tính toán 1 cọc Nd','kN',400)]},
+  pileCap:{tab:'mong',ic:'ĐC',title:'Đài cọc: lực từng cọc',ds:'N, Mx, My → Nmax, Nmin',codes:['TCVN'],fn:K.pileCap,
+    fields:[G('Tải tính toán tại đáy đài'),F('N','N','kN',2200),F('Mx','Mx','kNm',150),F('My','My','kNm',300),F('Wd','Trọng lượng đài + đất','kN',120),
+      G('Bố trí cọc'),F('nx','Số cọc theo x','',3),F('ny','Số cọc theo y','',2),F('sx','Khoảng cách theo x','m',1.0),F('sy','Khoảng cách theo y','m',1.0),F('d','Đường kính cọc','mm',300),
+      G('Sức chịu tải'),F('R','Rd 1 cọc','kN',750),S_('gn','γn',[[1,'C1 – 1,0'],[1.15,'C2 – 1,15'],[1.2,'C3 – 1,20']],1.15)],
+    help:'Lấy Rd từ màn "Sức chịu tải cọc theo SPT".',draw:drawCap},
+  corbel:{tab:'btct',ic:'VC',title:'Vai cột (strut-and-tie)',ds:'Thanh chống, thanh giằng, nút',codes:['ACI'],fn:K.corbel,
+    fields:[G('Tải tính toán'),F('Vu','Vu','kN',400),F('Nuc','Nuc (trống = 0,2Vu)','kN',''),
+      G('Hình học'),F('av','Khoảng cách tải tới mép cột av','mm',200),F('h','Chiều cao vai h','mm',600),F('d','d','mm',550),F('b','Bề rộng b','mm',400),F('lb','Bản đệm theo phương av','mm',150),
+      G('Vật liệu'),F('fc','f′c','MPa',30),F('fy','fy','MPa',420),S_('reinf','Thép phân bố theo ACI 23.5',[['yes','Có (βs = 0,75)'],['no','Không (βs = 0,4)']],'yes',{full:true})],
+    draw:drawCorbel},
+  deepBeam:{tab:'btct',ic:'DC',title:'Dầm cao (strut-and-tie)',ds:'Nhập số khoang → lực thanh giàn',codes:['ACI'],fn:K.deepBeam,
+    fields:[G('Hình học'),F('L','Nhịp L','m',6),F('h','Chiều cao h','mm',2000),F('b','Bề rộng b','mm',400),F('nb','Số khoang','',4),F('zr','z/h','',0.8),F('lb','Bản gối lb','mm',400),
+      G('Tải tính toán'),F('w','Tải phân bố','kN/m',300),F('P','Tải tập trung giữa nhịp','kN',0),
+      G('Vật liệu'),F('fc','f′c','MPa',30),F('fy','fy','MPa',420)],
+    help:'Số khoang chẵn để có nút giữa nhịp. Góc thanh chống phải ≥ 25°.',draw:drawDeep},
+  column:{tab:'btct',ic:'C',title:'Cột BTCT lệch tâm phẳng',ds:'Uốn dọc η, kiểm thép đối xứng',codes:['TCVN'],fn:K.column,
+    fields:[G('Nội lực tính toán'),F('N','N','kN',1200),F('M','M','kNm',120),G('Tiết diện'),F('b','b','mm',300),F('h','h (phương uốn)','mm',400),F('a','a = a′','mm',40),F('l0','Chiều dài tính toán l0','m',4),F('phiL','φL','',2),
+      G('Cốt thép mỗi bên'),F('n','Số thanh','',3),S_('D','Đường kính',OPT.barMain,20),G('Vật liệu'),S_('conc','Bê tông',OPT.conc,'B25'),S_('steel','Thép',OPT.rebar,'CB400-V')],
+    help:'φL = 1 + M1L/M1 ≤ 2 (tải dài hạn); lấy 2 là an toàn.',draw:drawCol},
+  fillet:{tab:'thep',ic:'H',title:'Đường hàn góc',ds:'Khả năng chịu cắt theo chiều dài',codes:['EC3','AISC'],fn:K.fillet,
+    fields:[F('V','Lực','kN',300),F('a','Chiều cao họng a','mm',6),F('L','Chiều dài 1 đường','mm',200),F('nw','Số đường hàn','',2),F('t','Bản mỏng nhất t','mm',10),
+      S_('grade','Mác thép',OPT.steel,'S355'),S_('ret','Hàn vòng qua đầu',[['no','Không (leff = L − 2a)'],['yes','Có']],'no',{when:v=>v.code==='EC3'}),
+      F('FE','FEXX que hàn','MPa',490,{when:v=>v.code==='AISC'}),F('ang','Góc lực với trục đường hàn','°',0,{when:v=>v.code==='AISC'})]},
+  rigging:{tab:'tien',ic:'⚓',title:'Cẩu lắp: cáp và chia tải',ds:'Lực cáp theo góc, lệch trọng tâm, hệ số sử dụng cẩu',codes:[],fn:K.rigging,
+    fields:[G('Vật nâng'),F('W','Trọng lượng vật','kN',200),F('daf','Hệ số động DAF','',1.1),F('rig','Thiết bị treo (móc, cáp, dầm)','kN',10),
+      G('Treo'),S_('legs','Số nhánh cáp',[[1,'1'],[2,'2'],[4,'4']],4),S_('neff','Số nhánh làm việc',[[1,'1'],[2,'2'],[3,'3'],[4,'4']],2,{when:v=>+v.legs===4}),F('ang','Góc cáp với phương ngang α','°',60),
+      F('La','Trọng tâm → điểm móc 1 (a)','m','',{when:v=>+v.legs===2}),F('Lb','Trọng tâm → điểm móc 2 (b)','m','',{when:v=>+v.legs===2}),
+      G('Năng lực'),F('WLL','WLL 1 nhánh cáp','kN',150),F('cap','Sức nâng cẩu tại bán kính','kN',300)],
+    help:'2 nhánh lệch trọng tâm: nhập a, b. Treo 4 nhánh vật cứng: thường lấy 2 nhánh làm việc.',draw:drawRig},
   beamCase:{tab:'tien',ic:'M',title:'Nội lực dầm',ds:'Đơn giản, côngxôn, ngàm, liên tục 3–5 nhịp: M, V, độ võng',codes:[],fn:K.beamCase,
     fields:[S_('case','Sơ đồ',[['ss_w','Đơn giản, tải phân bố'],['ss_p','Đơn giản, tải tập trung'],['cant_w','Côngxôn, phân bố'],['cant_p','Côngxôn, tập trung đầu'],['ff_w','Ngàm 2 đầu, phân bố'],['ff_p','Ngàm 2 đầu, tập trung giữa'],['pc_w','Ngàm-khớp, phân bố'],['c3_w','Liên tục 3 nhịp đều, phân bố'],['c5_w','Liên tục 5 nhịp đều, phân bố']],'ss_w',{full:true}),
       F('L','Nhịp L (mỗi nhịp)','m',6),F('w','Tải phân bố w','kN/m',20,{when:v=>/_w$/.test(v.case)}),F('P','Tải tập trung P','kN',50,{when:v=>/_p$/.test(v.case)}),F('a','Vị trí P cách gối trái','m',3,{when:v=>v.case==='ss_p'}),
@@ -223,8 +268,8 @@ const LOOKUPS={
   units:{tab:'tien',ic:'⇄',title:'Quy đổi đơn vị',ds:'Lực, moment, ứng suất, chiều dài'},
   coord:{tab:'tien',ic:'⌖',title:'Đổi tọa độ VN2000 ↔ WGS84',ds:'Múi 3°/6°, KTT theo tỉnh, đổi nhiều điểm một lúc'},
 };
-const SOON={btct:[['Cột BTCT','đợt 3']],thep:[['Strut-and-tie (dầm cao, vai cột)','đợt 2'],['Đường hàn góc','đợt 2']],tien:[['Cẩu lắp: góc sling, chia tải','đợt 3']]};
-const TABS={tra:'Tra cứu',btct:'Bê tông cốt thép',thep:'Kết cấu thép',tien:'Tiện ích',so:'Sổ tính'};
+const SOON={};
+const TABS={tra:'Tra cứu',btct:'Bê tông cốt thép',mong:'Nền móng',thep:'Kết cấu thép',tien:'Tiện ích',so:'Sổ tính'};
 
 /* ---------- trạng thái ---------- */
 const S={tab:'thep',screen:null,vals:{}};
@@ -399,6 +444,46 @@ function drawSection(res,p){
   s+=`<line x1="${cx-110}" x2="${cx+110}" y1="${cy}" y2="${cy}" stroke="var(--draw-2)" stroke-dasharray="2 3"/><line x1="${cx}" x2="${cx}" y1="${cy-100}" y2="${cy+100}" stroke="var(--draw-2)" stroke-dasharray="2 3"/>`;
   return svgWrap(W,H,s,'Hình dạng tiết diện');
 }
+function drawPad(res){const d=res.draw;if(!d)return '';
+  const W=320,H=210,sc=Math.min(200/d.l,150/d.b),cx=110,cy=105,L=d.l*sc,B=d.b*sc;
+  let s=`<rect x="${cx-L/2}" y="${cy-B/2}" width="${L}" height="${B}" fill="var(--surface-2)" stroke="var(--draw)" stroke-width="1.5"/>`;
+  s+=`<rect x="${cx-(d.lc+d.h0)*sc/2}" y="${cy-(d.bc+d.h0)*sc/2}" width="${(d.lc+d.h0)*sc}" height="${(d.bc+d.h0)*sc}" fill="none" stroke="var(--tension)" stroke-dasharray="5 4"/>`;
+  s+=`<rect x="${cx-d.lc*sc/2}" y="${cy-d.bc*sc/2}" width="${d.lc*sc}" height="${d.bc*sc}" fill="var(--draw-2)"/>`;
+  s+=`<text x="${cx}" y="${cy+B/2+16}" font-size="11" text-anchor="middle" fill="var(--muted)">l = ${d.l} mm</text><text x="${cx-L/2-6}" y="${cy}" font-size="11" text-anchor="end" fill="var(--muted)" transform="rotate(-90 ${cx-L/2-6} ${cy})">b = ${d.b}</text>`;
+  s+=`<text x="228" y="80" font-size="11" fill="var(--tension)">- - tháp chọc thủng</text><text x="228" y="100" font-size="11.5" fill="var(--bar)" font-weight="700">l: Φ${d.sL.d}a${d.sL.s}</text><text x="228" y="118" font-size="11.5" fill="var(--bar)" font-weight="700">b: Φ${d.sB.d}a${d.sB.s}</text>`;
+  return svgWrap(W,H,s,'Mặt bằng móng');}
+function drawCap(res){const d=res.draw;if(!d)return '';
+  const W=320,H=220,xs=d.piles.map(q=>q.x),ys=d.piles.map(q=>q.y),sx=Math.max(1,Math.max(...xs)-Math.min(...xs)),sy=Math.max(1,Math.max(...ys)-Math.min(...ys));
+  const sc=Math.min(200/sx,130/sy,90),cx=W/2,cy=H/2-6;let s=`<rect x="${cx-sx*sc/2-30}" y="${cy-sy*sc/2-30}" width="${sx*sc+60}" height="${sy*sc+60}" fill="var(--surface-2)" stroke="var(--draw)" stroke-width="1.5"/>`;
+  d.piles.forEach(q=>{const x=cx+q.x*sc,y=cy-q.y*sc,col=q.N<0?'var(--tension)':Math.abs(q.N-d.Nmax)<1e-6?'var(--bad)':'var(--draw)';s+=`<circle cx="${x}" cy="${y}" r="13" fill="var(--surface)" stroke="${col}" stroke-width="1.6"/><text x="${x}" y="${y+4}" font-size="9.5" text-anchor="middle" fill="${col}">${Math.round(q.N)}</text>`});
+  s+=`<line x1="${cx-sx*sc/2-40}" x2="${cx+sx*sc/2+40}" y1="${cy}" y2="${cy}" stroke="var(--draw-2)" stroke-dasharray="2 3"/><line x1="${cx}" x2="${cx}" y1="${cy-sy*sc/2-40}" y2="${cy+sy*sc/2+40}" stroke="var(--draw-2)" stroke-dasharray="2 3"/><text x="${cx+sx*sc/2+42}" y="${cy+4}" font-size="11" fill="var(--muted)">x</text><text x="${cx+4}" y="${cy-sy*sc/2-34}" font-size="11" fill="var(--muted)">y</text>`;
+  s+=`<text x="${W/2}" y="${H-6}" font-size="11" text-anchor="middle" fill="var(--muted)">Lực cọc (kN)</text>`;return svgWrap(W,H,s,'Lực từng cọc');}
+function drawCorbel(res){const d=res.draw;if(!d)return '';
+  const W=320,H=220,sc=150/Math.max(d.h,d.av+150),x0=90,yt=40,hb=d.h*sc,xc=x0,xl=x0+d.av*sc,yT=yt+(d.h-d.d)*sc,yB=yT+d.z*sc;
+  let s=`<rect x="${x0-60}" y="10" width="60" height="${H-20}" fill="var(--surface-2)" stroke="var(--draw)"/><path d="M ${x0} ${yt} H ${xl+50} V ${yt+hb*0.55} L ${x0} ${yt+hb} Z" fill="var(--surface-2)" stroke="var(--draw)" stroke-width="1.5"/>`;
+  s+=`<line x1="${x0-40}" x2="${xl}" y1="${yT}" y2="${yT}" stroke="var(--tension)" stroke-width="3"/><line x1="${xl}" y1="${yT}" x2="${xc}" y2="${yB}" stroke="var(--compress)" stroke-width="3" stroke-dasharray="7 4"/>`;
+  s+=`<line x1="${xl}" x2="${xl}" y1="${yt-30}" y2="${yt-4}" stroke="var(--tension)" stroke-width="2"/><path d="M ${xl} ${yt-2} l -5 -9 h 10 z" fill="var(--tension)"/><text x="${xl+6}" y="${yt-18}" font-size="11" fill="var(--tension)">Vu</text>`;
+  s+=`<text x="${x0-56}" y="${yT-5}" font-size="10.5" fill="var(--tension)">giằng T</text><text x="${(xl+xc)/2+8}" y="${(yT+yB)/2+12}" font-size="10.5" fill="var(--compress)">chống C, θ = ${(d.th*180/Math.PI).toFixed(0)}°</text>`;
+  return svgWrap(W,H,s,'Mô hình giàn vai cột');}
+function drawDeep(res){const d=res.draw;if(!d)return '';
+  const W=320,H=170,x1=24,x2=296,yt=40,yb=40+Math.min(100,(x2-x1)*d.z/d.L);const X=i=>x1+(x2-x1)*i/d.n;let s='';
+  s+=`<line x1="${X(0)}" x2="${X(d.n)}" y1="${yt}" y2="${yt}" stroke="var(--compress)" stroke-width="3" stroke-dasharray="7 4"/><line x1="${X(0)}" x2="${X(d.n)}" y1="${yb}" y2="${yb}" stroke="var(--tension)" stroke-width="3"/>`;
+  for(let i=1;i<d.n;i++)s+=`<line x1="${X(i)}" x2="${X(i)}" y1="${yt}" y2="${yb}" stroke="var(--tension)" stroke-width="2"/>`;
+  for(let i=0;i<d.n;i++){const left=i<d.n/2;s+=left?`<line x1="${X(i)}" y1="${yb}" x2="${X(i+1)}" y2="${yt}" stroke="var(--compress)" stroke-width="2" stroke-dasharray="6 4"/>`:`<line x1="${X(i)}" y1="${yt}" x2="${X(i+1)}" y2="${yb}" stroke="var(--compress)" stroke-width="2" stroke-dasharray="6 4"/>`}
+  s+=`<path d="M ${X(0)} ${yb+2} l -9 15 h 18 z" fill="none" stroke="var(--draw)"/><path d="M ${X(d.n)} ${yb+2} l -9 15 h 18 z" fill="none" stroke="var(--draw)"/>`;
+  s+=`<text x="${W/2}" y="${H-6}" font-size="11" text-anchor="middle" fill="var(--muted)"><tspan fill="var(--compress)">- - chống (nén)</tspan>   <tspan fill="var(--tension)">— giằng (kéo)</tspan>   θ = ${(d.th*180/Math.PI).toFixed(0)}°</text>`;
+  return svgWrap(W,H,s,'Mô hình giàn dầm cao');}
+function drawCol(res){const d=res.draw;if(!d)return '';
+  const W=320,H=200,sc=150/Math.max(d.b,d.h),cx=W/2,cy=95,bw=d.b*sc,hh=d.h*sc;let s=`<rect x="${cx-hh/2}" y="${cy-bw/2}" width="${hh}" height="${bw}" fill="var(--surface-2)" stroke="var(--draw)" stroke-width="1.5"/>`;
+  [-1,1].forEach(sd=>{const x=cx+sd*(hh/2-d.a*sc);for(let i=0;i<d.n;i++){const y=d.n>1?cy-bw/2+d.a*sc+i*(bw-2*d.a*sc)/(d.n-1):cy;s+=`<circle cx="${x}" cy="${y}" r="${Math.max(3,d.D*sc/2)}" fill="var(--bar)"/>`}});
+  s+=`<text x="${cx}" y="${cy+bw/2+18}" font-size="11.5" text-anchor="middle" fill="var(--bar)" font-weight="700">${d.n}Φ${d.D} mỗi bên</text><text x="${cx}" y="${cy-bw/2-8}" font-size="11" text-anchor="middle" fill="var(--muted)">h = ${d.h} (phương uốn)</text>`;
+  return svgWrap(W,H,s,'Mặt cắt cột');}
+function drawRig(res){const d=res.draw;if(!d)return '';
+  const W=320,H=180,a=d.ang*Math.PI/180,cx=W/2,hy=26,bw=200,by=140,dx=Math.min(110,(by-hy)/Math.tan(a));let s=`<rect x="${cx-bw/2}" y="${by}" width="${bw}" height="28" fill="var(--surface-2)" stroke="var(--draw)" stroke-width="1.5"/>`;
+  const yA=by-0,legs=+d.legs===1?[0]:[-dx,dx];legs.forEach(o=>{s+=`<line x1="${cx}" y1="${hy}" x2="${cx+o}" y2="${yA}" stroke="var(--tension)" stroke-width="2.2"/>`});
+  s+=`<circle cx="${cx}" cy="${hy}" r="6" fill="none" stroke="var(--draw)" stroke-width="2"/><line x1="${cx}" x2="${cx}" y1="4" y2="${hy-6}" stroke="var(--draw)" stroke-width="2"/>`;
+  if(+d.legs!==1)s+=`<path d="M ${cx+dx-34} ${yA} A 34 34 0 0 0 ${cx+dx-34*Math.cos(a)} ${yA-34*Math.sin(a)}" fill="none" stroke="var(--muted)"/><text x="${cx+dx-48}" y="${yA-8}" font-size="11" fill="var(--muted)">α = ${d.ang}°</text>`;
+  return svgWrap(W,H,s,'Sơ đồ treo');}
 function drawBeamCase(res,p){
   const c=p.case,W=320,H=120,x1=30,x2=290,y=70;let s=`<line x1="${x1}" x2="${x2}" y1="${y}" y2="${y}" stroke="var(--draw)" stroke-width="3"/>`;
   const pin=x=>`<path d="M ${x} ${y+2} l -9 15 h 18 z" fill="none" stroke="var(--draw)" stroke-width="1.5"/>`;

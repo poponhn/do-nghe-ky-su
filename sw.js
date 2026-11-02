@@ -1,4 +1,4 @@
-const VERSION = 'dnks-v5';
+const VERSION = 'dnks-v6';
 const CORE = ['./', './index.html', './data.js', './calc.js', './geo.js', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
