@@ -87,6 +87,9 @@ textarea{font:inherit;font-family:var(--f-num);font-size:13.5px;color:var(--ink)
 .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:13.5px;align-items:baseline}
 .kv .v{font-family:var(--f-num);text-align:right}
 .kv .s{font-weight:600}
+.kv.tx{grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:8px 12px}
+.kv.tx>span:nth-child(odd){color:var(--muted)}
+.kv.tx .v{font-family:inherit;text-align:left}
 .notes{display:flex;flex-direction:column;gap:6px}
 .note{display:flex;gap:8px;font-size:13px;line-height:1.45;padding:8px 10px;border-radius:10px}
 .note.ok{background:var(--ok-soft);color:var(--ok)}
@@ -115,8 +118,8 @@ th:first-child{background:var(--surface-2)}
 tr:last-child td{border-bottom:0}
 .hint{font-size:12.5px;color:var(--muted)}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);z-index:20}
-nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);height:62px}
-nav.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--muted)}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr);height:62px}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;min-width:0;color:var(--muted)}
 nav.tabs svg{width:22px;height:22px}
 nav.tabs button[aria-current="page"]{color:var(--accent);font-weight:600}
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:60;max-width:calc(100% - 32px)}
@@ -136,6 +139,7 @@ nav.tabs button[aria-current="page"]{color:var(--accent);font-weight:600}
     <button data-act="tab" data-v="mong"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v7M14 3v7"/><path d="M5 10h14v4H5z"/><path d="M7 14v7M12 14v7M17 14v7"/></svg>Móng</button>
     <button data-act="tab" data-v="thep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 4h14M5 20h14M12 4v16"/></svg>Thép</button>
     <button data-act="tab" data-v="tien"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 17h18"/><path d="M5 17V9M19 17V9"/><path d="M5 9c4 4 10 4 14 0"/></svg>Tiện ích</button>
+    <button data-act="tab" data-v="sb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L8 21M12 2l4 19M9.5 9h5M8.7 14h6.6M10 9l5 5M14 9l-5 5"/></svg>Sơ bộ</button>
     <button data-act="tab" data-v="so"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h10l3 3v15H6z"/><path d="M9 10h7M9 14h7M9 18h4"/></svg>Sổ tính</button>
   </div>
 </nav>
@@ -266,10 +270,13 @@ const LOOKUPS={
   mats:{tab:'tra',ic:'B',title:'Vật liệu',ds:'Bê tông, cốt thép, thép kết cấu'},
   sections:{tab:'tra',ic:'H',title:'Thép hình',ds:'A, kg/m, I, r, rmin'},
   units:{tab:'tien',ic:'⇄',title:'Quy đổi đơn vị',ds:'Lực, moment, ứng suất, chiều dài'},
+  odlCot:{tab:'sb',ic:'⊼',title:'Cột thép đường dây 110kV',ds:'Ký hiệu, chiều cao, chân cột, khối lượng, ước nhanh'},
+  odlMong:{tab:'sb',ic:'▭',title:'Móng cột đường dây',ds:'Móng bản / móng cọc, kích thước, BT, thép, ước nhanh'},
+  odlGiang:{tab:'sb',ic:'⨯',title:'Thanh giằng cột thép góc',ds:'Góc giằng, kiểu giằng, cỡ thép góc, độ mảnh'},
   coord:{tab:'tien',ic:'⌖',title:'Đổi tọa độ VN2000 ↔ WGS84',ds:'Múi 3°/6°, KTT theo tỉnh, đổi nhiều điểm một lúc'},
 };
-const SOON={};
-const TABS={tra:'Tra cứu',btct:'Bê tông cốt thép',mong:'Nền móng',thep:'Kết cấu thép',tien:'Tiện ích',so:'Sổ tính'};
+const SOON={sb:[['Trạm biến áp 110kV (cổng, giá đỡ thiết bị)','sau'],['Móng cọc / móng trụ turbine nearshore','sau']]};
+const TABS={tra:'Tra cứu',btct:'Bê tông cốt thép',mong:'Nền móng',thep:'Kết cấu thép',tien:'Tiện ích',sb:'Phương án sơ bộ',so:'Sổ tính'};
 
 /* ---------- trạng thái ---------- */
 const S={tab:'thep',screen:null,vals:{}};
@@ -504,6 +511,7 @@ function drawBeamCase(res,p){
 function viewLookup(id){
   const x=LOOKUPS[id];
   const head=`<div class="top"><button class="back" data-act="back" aria-label="Quay lại"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><h1>${esc(x.title)}</h1></div>`;
+  if(id.startsWith('odl'))return viewODL(id,head);
   if(id==='rebar'){
     const Ds=[8,10,12,14,16,18,20,22,25,28,32];const ns=[1,2,3,4,5,6,7,8,9,10];
     const t1=`<div class="tbl"><table><thead><tr><th>Φ</th><th>kg/m</th>${ns.map(n=>`<th>${n}</th>`).join('')}</tr></thead><tbody>${Ds.map(d=>{const a=K.barArea(d);return `<tr><td>Φ${d}</td><td>${(a*7850e-6).toFixed(3)}</td>${ns.map(n=>`<td>${Math.round(n*a)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>`;
@@ -576,7 +584,193 @@ const UNITS={
   'Tải phân bố':{'kN/m':1,'N/mm':1,'daN/m':0.01,'kgf/m':0.00980665,'T/m':9.80665,'kip/ft':14.5939,'lbf/ft':0.0145939},
   'Áp lực':{'kN/m² (kPa)':1,'daN/m²':0.01,'kgf/m²':0.00980665,'T/m²':9.80665,psf:0.0478803,'ksf':47.8803},
 };
+/* ---------- phương án sơ bộ: đường dây 110kV cột thép góc ---------- */
+/* Số liệu tham khảo rút từ một hồ sơ TKKT tuyến 110kV 2 mạch trên nền đất yếu (đã thẩm định). Chỉ dùng để soát sơ bộ. */
+const ODL={
+  cot:[ // nhóm, ký hiệu kiểu, H (m), chân B (m), KL sau mạ (t), thép chân, bulông neo
+    {g:'do',t:'Cột đỡ',H:38,B:3.6,W:8.76,leg:'hL130x10 → hL150x12',bl:'16 × M56',x:'3 tầng xà, xà 2,6 m/bên, cao tới xà dưới 27 m'},
+    {g:'do',t:'Cột đỡ',H:42,B:4.0,W:10.21,leg:'tới hL150x12',bl:'16 × M56',x:''},
+    {g:'neo',t:'Néo (góc nhỏ)',H:32,B:7.5,W:13.75,leg:'tới hL175x12',bl:'16 × M56',x:''},
+    {g:'neo',t:'Néo (góc nhỏ)',H:37,B:9.0,W:17.15,leg:'hL150x10 → hL175x12',bl:'16 × M56',x:'xà 3,5 m/bên, cao tới xà dưới 24,5 m'},
+    {g:'neoN',t:'Néo (góc vừa)',H:37,B:9.0,W:19.16,leg:'tới hL175x15',bl:'16 × M64',x:''},
+    {g:'neoN',t:'Néo góc lớn / néo cuối',H:37,B:9.0,W:25.92,leg:'tới L200x20',bl:'16 × M72',x:''},
+    {g:'neoN',t:'Néo xuất tuyến (cổng trạm)',H:32,B:7.5,W:21.19,leg:'tới L200x20',bl:'16 × M64',x:''},
+    {g:'neoN',t:'Néo cao',H:49,B:12.6,W:29.68,leg:'tới L200x15',bl:'16 × M64',x:''},
+    {g:'vuot',t:'Néo vượt sông',H:92,B:25.6,W:142.55,leg:'hL120x8 (đỉnh) → L250x25 (chân)',bl:'32 × M72',x:'cao tới xà dưới 77,5 m; khoảng vượt ~440 m, tĩnh không ~58 m'},
+  ],
+  mong:[ // ký hiệu, chân cột Bc, A, B, Htổng, BT M250 (m³), lót M100 (m³), thép (kg)
+    ['MB3,6-9x9x4',3.6,9,9,4,47.28,8.4,4657],['MB3,6-9x9x5',3.6,9,9,5,49.84,8.4,4960],['MB3,6-9x9x6',3.6,9,9,6,52.40,8.4,5578],
+    ['MB4-9,2x9,2x4',4,9.2,9.2,4,52.17,8.77,4897],['MB4-9,2x9,2x5,5',4,9.2,9.2,5.5,56.01,8.77,5898],
+    ['MB7,5-11,5x11,5x5',7.5,11.5,11.5,5,87.61,13.37,6979],['MB7,5-11,5x11,5x5,5',7.5,11.5,11.5,5.5,88.89,13.37,7731],['MB7,5-14x14x5',7.5,14,14,5,122.48,19.84,11520],
+    ['MB9-12,5x12,5x4,5',9,12.5,12.5,4.5,121.10,15.6,8203],['MB9-12,5x12,5x5,5',9,12.5,12.5,5.5,123.66,15.6,9159],['MB9-14,5x14,5x3,5',9,14.5,14.5,3.5,154.78,21.08,9381],
+    ['MB9-14,5x14,5x4,5',9,14.5,14.5,4.5,157.34,21.08,11117],['MB9-16x16x5,5',9,16,16,5.5,241.39,25.72,18486],
+    ['MB12,6-17x15,5x4,5',12.6,17,15.5,4.5,262.39,25.92,20713],['MB12,6-17x15,5x5,5',12.6,17,15.5,5.5,268.15,25.92,21281],
+  ],
+  // thép góc hay gặp trên cột đường dây (cạnh đều)
+  ang:[[50,5],[60,5],[65,5],[70,6],[75,6],[80,6],[90,7],[100,8],[120,8],[130,10],[150,10],[150,12],[175,12],[175,15],[200,15],[200,20],[250,25]],
+};
+const odlGrp={do:'Cột đỡ',neo:'Néo góc nhỏ',neoN:'Néo góc lớn / cuối / cao',vuot:'Néo vượt sông'};
+const odlNum=v=>+String(v).replace(',','.');
+const odlSt=()=>Object.assign({g:'do',H:'40',Bc:'4',mg:'do',h:'2',b:'3',ty:'X',sec:'75x6',kind:'c'},lsGet('dnks.odl',{}));
+function odlRange(g,f){const r=ODL.cot.filter(c=>c.g===g).map(f);return [Math.min(...r),Math.max(...r)]}
+function viewODL(id,head){
+  const st=odlSt();
+  const note=(c,t)=>`<div class="note ${c}"><span class="dt">${c==='warn'?'!':'i'}</span><span>${t}</span></div>`;
+  if(id==='odlCot'){
+    const rows=ODL.cot.map(c=>`<tr><td>${esc(c.t)}</td><td>${c.H}</td><td>${fmtN(c.B,1)}</td><td>${fmtN(c.B/c.H,3)}</td><td>${fmtN(c.W,1)}</td><td>${fmtN(c.W/c.H,2)}</td><td>${esc(c.leg)}</td><td>${esc(c.bl)}</td></tr>`).join('');
+    return `<div class="stack">${head}
+      <div class="card"><div class="eyebrow" style="margin-bottom:6px">Ước nhanh</div><div class="fields">
+        <div class="f full"><label for="o_g">Loại cột</label><select id="o_g">${Object.entries(odlGrp).map(([k,t])=>`<option value="${k}" ${k===st.g?'selected':''}>${t}</option>`).join('')}</select></div>
+        <div class="f full"><label for="o_H"><span>Chiều cao cột H</span><span class="u">m</span></label><input id="o_H" inputmode="decimal" value="${esc(st.H)}"></div>
+      </div><div id="o_out" style="margin-top:10px"></div></div>
+      <div class="eyebrow">Đọc ký hiệu</div>
+      <div class="card"><div class="kv tx">
+        <span>Đ / N / NV / NC</span><span class="v">đỡ / néo / néo vượt / néo cuối</span>
+        <span>122</span><span class="v">họ cột 110 kV 2 mạch</span>
+        <span>số cuối (38, 92…)</span><span class="v">chiều cao toàn cột, m</span>
+        <span>A / B / C</span><span class="v">cùng chiều cao, chịu góc lái lớn dần</span>
+        <span>hL150x12</span><span class="v">thép góc cường độ cao S355</span>
+        <span>16BLN-56</span><span class="v">16 bulông neo M56 (4 cái/chân)</span>
+      </div></div>
+      <div class="eyebrow">Số liệu tham khảo (1 tuyến 110kV 2 mạch, đất yếu)</div>
+      <div class="tbl"><table><thead><tr><th>Loại</th><th>H m</th><th>Chân m</th><th>Chân/H</th><th>KL t</th><th>t/m H</th><th>Thép chân</th><th>BL neo</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="notes">
+        ${note('info','Bề rộng chân: cột đỡ ≈ <b>H/10</b>; cột néo ≈ <b>H/4</b>; cột vượt ≈ <b>H/3,6</b>. Chân cột đỡ hẹp nên móng nhỏ, cột néo chân rộng nên móng lớn gấp 2–4 lần.')}
+        ${note('info','Khối lượng thép (sau mạ): đỡ ≈ 0,23–0,24 t/m H; néo góc nhỏ ≈ 0,43–0,46 t/m; néo góc lớn/cuối 0,52–0,70 t/m; vượt sông ≈ 1,5 t/m. Lệch xa dải này thì hỏi lại tải trọng hoặc cấu hình.')}
+        ${note('info','Vật liệu điển hình: thép góc cánh ≥ 120 mm dùng S355 (ký hiệu h), cánh &lt; 120 mm và thép tấm dùng S235; bulông cấp 5.6; mạ kẽm nhúng nóng 80 µm (t &lt; 6 mm), 100 µm (t ≥ 6 mm, bản đế), 55 µm cho bulông.')}
+        ${note('warn','Cột cao thì khoảng vượt dài: cột vượt chiếm hơn 1/4 tổng khối lượng thép của cả tuyến dù chỉ 2 cột. Khi soát chi phí, xem cột vượt và móng cọc của nó trước tiên.')}
+      </div></div>`;
+  }
+  if(id==='odlMong'){
+    const rows=ODL.mong.map(m=>`<tr><td>${esc(m[0])}</td><td>${fmtN(m[1],1)}</td><td>${fmtN(m[2],1)}×${fmtN(m[3],1)}</td><td>${fmtN(m[4],1)}</td><td>${fmtN(m[5],1)}</td><td>${fmtN(m[7]/1000,2)}</td><td>${Math.round(m[7]/m[5])}</td><td>${fmtN(m[5]/(m[2]*m[3]),2)}</td></tr>`).join('');
+    return `<div class="stack">${head}
+      <div class="card"><div class="eyebrow" style="margin-bottom:6px">Ước nhanh móng bản</div><div class="fields">
+        <div class="f full"><label for="o_mg">Loại cột</label><select id="o_mg"><option value="do" ${st.mg==='do'?'selected':''}>Cột đỡ</option><option value="neo" ${st.mg==='neo'?'selected':''}>Cột néo</option></select></div>
+        <div class="f full"><label for="o_Bc"><span>Bề rộng chân cột (tim–tim trụ móng)</span><span class="u">m</span></label><input id="o_Bc" inputmode="decimal" value="${esc(st.Bc)}"></div>
+      </div><div id="o_mout" style="margin-top:10px"></div></div>
+      <div class="eyebrow">Đọc ký hiệu</div>
+      <div class="card"><div class="kv tx">
+        <span>MB9-12,5x12,5x5,5</span><span class="v">móng bản liền cho chân 9 m</span>
+        <span>12,5 x 12,5</span><span class="v">kích thước bản A × B, m</span>
+        <span>5,5 (số cuối)</span><span class="v">cao toàn móng: đỉnh trụ → đáy bản, m</span>
+        <span>MC4x7,5-9x45</span><span class="v">móng cọc: 4 đài, cao 7,5 m; 9 cọc/đài dài 45 m</span>
+      </div></div>
+      <div class="eyebrow">Cấu tạo móng bản điển hình (đất yếu)</div>
+      <div class="card"><div class="kv tx">
+        <span>Kiểu</span><span class="v">1 bản liền ôm 4 chân, có sườn/dầm nối trụ</span>
+        <span>Trụ (cổ) móng</span><span class="v">1,2 × 1,2 m, nhô 2,0 m trên mặt đất tự nhiên</span>
+        <span>Chôn sâu (mặt đất → đáy bản)</span><span class="v">≈ 2,5 m</span>
+        <span>Bản + sườn</span><span class="v">0,8 m + 0,6 m</span>
+        <span>Lót</span><span class="v">0,1 m B7,5</span>
+        <span>Đệm cát dưới bản</span><span class="v">2,0 m, lót vải địa ATR11, mở rộng 1,4 m/bên</span>
+        <span>Bê tông</span><span class="v">B20, xi măng bền sulfat (TCVN 6067)</span>
+        <span>Cốt thép</span><span class="v">CB240-T (Φ&lt;10), CB400-V (Φ≥10)</span>
+        <span>Đất lấp</span><span class="v">lớp ≤ 200 mm, K ≥ 0,85, γ ≥ 1,55 T/m³</span>
+        <span>Hố đào</span><span class="v">cừ tràm Ø80–100 L = 4 m @0,5 m + phên tre</span>
+      </div></div>
+      <div class="eyebrow">Cấu tạo móng cọc cột vượt</div>
+      <div class="card"><div class="kv tx">
+        <span>Đài</span><span class="v">4 đài rời 4 × 4 × 2 m, nối dầm 0,6 m</span>
+        <span>Cọc</span><span class="v">9 PHC D450 loại C / đài, lưới 1,5 m, dài ~45 m</span>
+        <span>Trụ</span><span class="v">1,4 × 1,4 m, nhô 4,0 m; đáy đài −3,5 m</span>
+        <span>Khối lượng</span><span class="v">BT ≈ 229 m³, thép ≈ 21,4 t (+ liên kết cọc ~1 t)</span>
+      </div></div>
+      <div class="eyebrow">Số liệu tham khảo móng bản</div>
+      <div class="tbl"><table><thead><tr><th>Móng</th><th>Chân m</th><th>A×B m</th><th>H m</th><th>BT m³</th><th>Thép t</th><th>kg/m³</th><th>m³/m²</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="eyebrow">Bulông neo</div>
+      <div class="card"><div class="kv tx">
+        <span>Cỡ theo lực nhổ</span><span class="v">đỡ M56; néo M56–M72; vượt 8 × M72/chân</span>
+        <span>Cấu tạo M56</span><span class="v">thân 550 mm hàn 2 thanh neo Ø36 L1300 (CB400-V)</span>
+        <span>Vật liệu</span><span class="v">S235C, đoạn lộ mạ kẽm 55 µm</span>
+        <span>Nhô khỏi mặt trụ b</span><span class="v">200 (M56) / 230 (M64) / 270 (M72) mm</span>
+      </div></div>
+      <div class="notes">
+        ${note('info','Mép bản vượt mép chân cột: đỡ ≈ 2,6–2,7 m/bên; néo 2–3,5 m/bên. A ≈ Bc + 5 m là con số nhớ nhanh.')}
+        ${note('info','Hàm lượng thép móng bản 60–105 kg/m³; bê tông ≈ 0,6–1,0 m³ trên mỗi m² bản. Móng nặng hơn dải này thì xem lại; nhẹ hơn nhiều thì hỏi kiểm tra nhổ/lật.')}
+        ${note('warn','Soát hồ sơ: đỉnh trụ phải trên mực nước thiết kế (vùng ngập để trụ cao 2–4 m); có đệm cát + vải địa thì kiểm cao độ đáy đệm so với lớp đất trong hồ sơ khảo sát; vùng nhiễm mặn phải có xi măng bền sulfat.')}
+        ${note('warn','Cột vượt sông, cột trên bùn sâu, lực nhổ lớn: móng bản thường không đủ, chuyển móng cọc. Hỏi sức chịu nhổ cọc và cọc thử.')}
+      </div></div>`;
+  }
+  if(id==='odlGiang'){
+    return `<div class="stack">${head}
+      <div class="card"><div class="eyebrow" style="margin-bottom:6px">Kiểm góc &amp; độ mảnh 1 khoang</div><div class="fields">
+        <div class="f"><label for="o_h"><span>Cao khoang h</span><span class="u">m</span></label><input id="o_h" inputmode="decimal" value="${esc(st.h)}"></div>
+        <div class="f"><label for="o_b"><span>Khoảng 2 chân b</span><span class="u">m</span></label><input id="o_b" inputmode="decimal" value="${esc(st.b)}"></div>
+        <div class="f"><label for="o_ty">Kiểu giằng</label><select id="o_ty"><option value="X" ${st.ty==='X'?'selected':''}>Chéo chữ X (nút giữa)</option><option value="S" ${st.ty==='S'?'selected':''}>Chéo đơn</option><option value="K" ${st.ty==='K'?'selected':''}>Chữ K / kim cương</option></select></div>
+        <div class="f"><label for="o_sec">Thép góc</label><select id="o_sec">${ODL.ang.map(([a,t])=>`<option value="${a}x${t}" ${`${a}x${t}`===st.sec?'selected':''}>L${a}x${t}</option>`).join('')}</select></div>
+        <div class="f full"><label for="o_kind">Vai trò thanh</label><select id="o_kind"><option value="l" ${st.kind==='l'?'selected':''}>Thanh chân (chịu nén chính)</option><option value="c" ${st.kind==='c'?'selected':''}>Giằng chịu lực</option><option value="r" ${st.kind==='r'?'selected':''}>Thanh phụ (redundant)</option><option value="t" ${st.kind==='t'?'selected':''}>Chỉ chịu kéo</option></select></div>
+      </div><div id="o_gout" style="margin-top:10px"></div></div>
+      <div class="eyebrow">Nhớ nhanh</div>
+      <div class="card"><div class="kv tx">
+        <span>Góc giằng với phương ngang</span><span class="v">30–60°, đẹp nhất ~45°</span>
+        <span>Góc nhỏ nhất giữa 2 thanh tại nút</span><span class="v">≥ 15°, nên &gt; 20° (IS 802)</span>
+        <span>Thân hẹp (chân 3–4 m)</span><span class="v">chéo đơn / X, khoang 1,5–2 m</span>
+        <span>Chân rộng (néo 9 m, vượt 25 m)</span><span class="v">K / kim cương + thanh phụ</span>
+        <span>Thanh phụ</span><span class="v">L50x5–L65x5</span>
+        <span>Giằng chính</span><span class="v">L70x6–L100x8 (néo, vượt tới L120–L150)</span>
+        <span>Thanh chân</span><span class="v">đỡ hL130–hL150; néo hL175–L200; vượt L250x25</span>
+      </div></div>
+      <div class="eyebrow">Độ mảnh lớn nhất KL/r</div>
+      <div class="tbl"><table><thead><tr><th>Thanh</th><th>IS 802</th><th>ASCE 10</th></tr></thead><tbody>
+        <tr><td>Chân</td><td>120</td><td>150</td></tr><tr><td>Chịu nén khác</td><td>200</td><td>200</td></tr><tr><td>Thanh phụ</td><td>250</td><td>250</td></tr><tr><td>Chỉ chịu kéo</td><td>400</td><td>500</td></tr></tbody></table></div>
+      <div class="notes">
+        ${note('info','Thép góc mất ổn định quanh trục yếu v (xiên 45°), nên dùng r<sub>min</sub> = r<sub>v</sub>. Giằng X có nút giữa thì chiều dài tính toán ngoài mặt phẳng ≈ ½ chiều dài thanh.')}
+        ${note('info','Góc quá thoải (&lt; 30°): thanh dài, mảnh, lực dọc lớn. Góc quá dốc (&gt; 60°): ít thành phần ngang, bản mã khó cấu tạo. Khi chân rộng ra mà vẫn muốn giữ ~45° thì thêm tầng K/kim cương thay vì kéo dài thanh X.')}
+        ${note('warn','Đây là kiểm cấu tạo nhanh, chưa có lực. Giới hạn độ mảnh đối chiếu bản gốc tiêu chuẩn dự án áp dụng.')}
+      </div></div>`;
+  }
+  return head;
+}
+function bindODL(id){
+  const save=o=>lsSet('dnks.odl',Object.assign(odlSt(),o));
+  if(id==='odlCot'){
+    const upd=()=>{const g=$('#o_g').value,H=odlNum($('#o_H').value);save({g,H:$('#o_H').value});
+      const [b1,b2]=odlRange(g,c=>c.B/c.H),[w1,w2]=odlRange(g,c=>c.W/c.H);
+      const ref=ODL.cot.filter(c=>c.g===g).map(c=>c.H);const out=H<Math.min(...ref)*0.8||H>Math.max(...ref)*1.25;
+      $('#o_out').innerHTML=!(H>0)?'<div class="hint">Nhập chiều cao.</div>':`<div class="kv">
+        <span>Bề rộng chân ước</span><span class="v s">${fmtN(b1*H,1)}${b2-b1>0.005?'–'+fmtN(b2*H,1):''} m</span>
+        <span>Khối lượng thép ước (sau mạ)</span><span class="v s">${fmtN(w1*H,1)}${w2-w1>0.005?'–'+fmtN(w2*H,1):''} t</span>
+        <span>Móng bản ước (A ≈ chân + 5)</span><span class="v">${g==='vuot'?'nên dùng móng cọc':fmtN(b1*H+5,1)+' m vuông'}</span></div>
+        ${out?'<p class="hint" style="margin:8px 0 0;color:var(--warn)">H nằm ngoài dải số liệu tham khảo, chỉ xem như định hướng.</p>':''}`};
+    $('#o_g').onchange=upd;$('#o_H').oninput=upd;upd();return}
+  if(id==='odlMong'){
+    const upd=()=>{const mg=$('#o_mg').value,Bc=odlNum($('#o_Bc').value);save({mg,Bc:$('#o_Bc').value});
+      if(!(Bc>0)){$('#o_mout').innerHTML='<div class="hint">Nhập bề rộng chân cột.</div>';return}
+      const [e1,e2]=mg==='do'?[2.6,2.7]:[2.0,3.5];const A1=Bc+2*e1,A2=Bc+2*e2;
+      const [k1,k2]=mg==='do'?[0.58,0.67]:[0.62,1.0];
+      const V1=k1*A1*A1,V2=k2*A2*A2;
+      const near=ODL.mong.filter(m=>Math.abs(m[1]-Bc)<0.6).map(m=>m[0]);
+      $('#o_mout').innerHTML=`<div class="kv">
+        <span>Cạnh bản A</span><span class="v s">${fmtN(A1,1)}${A2-A1>0.05?'–'+fmtN(A2,1):''} m</span>
+        <span>Bê tông móng</span><span class="v s">${Math.round(V1)}–${Math.round(V2)} m³</span>
+        <span>Cốt thép (60–105 kg/m³)</span><span class="v s">${fmtN(V1*0.06,1)}–${fmtN(V2*0.105,1)} t</span>
+        <span>Lót + đệm cát 2 m (mở 1,4 m/bên)</span><span class="v">${fmtN(0.1*A1*A1,1)} m³ / ${Math.round(2*(A1+1.4)*(A1+1.4))} m³</span></div>
+        ${near.length?`<p class="hint" style="margin:8px 0 0">Gần với: ${near.map(esc).join(', ')}</p>`:''}`};
+    $('#o_mg').onchange=upd;$('#o_Bc').oninput=upd;upd();return}
+  if(id==='odlGiang'){
+    const lim={l:[120,150],c:[200,200],r:[250,250],t:[400,500]};
+    const upd=()=>{const h=odlNum($('#o_h').value),b=odlNum($('#o_b').value),ty=$('#o_ty').value,sec=$('#o_sec').value,kind=$('#o_kind').value;
+      save({h:$('#o_h').value,b:$('#o_b').value,ty,sec,kind});
+      if(!(h>0&&b>0)){$('#o_gout').innerHTML='<div class="hint">Nhập h và b.</div>';return}
+      const run=ty==='K'?b/2:b;const ang=Math.atan(h/run)*180/Math.PI;const L=Math.hypot(h,run);
+      const Lef=kind==='l'?h:(ty==='X'?L/2:L);
+      const [a,t]=sec.split('x').map(Number);let r=NaN;try{r=K.sectionProps('L',[a,a,t]).rmin}catch(e){}
+      const lam=Lef*1000/r;const [l1,l2]=lim[kind];
+      const okA=ang>=30&&ang<=60,col=x=>x?'var(--ok)':'var(--warn)';
+      $('#o_gout').innerHTML=`<div class="kv">
+        <span>Góc giằng với phương ngang</span><span class="v s" style="color:${col(okA)}">${fmtN(ang,1)}°</span>
+        <span>Góc giằng với thanh chân</span><span class="v">${fmtN(90-ang,1)}°</span>
+        <span>Chiều dài thanh giằng</span><span class="v">${fmtN(L,2)} m</span>
+        <span>Chiều dài tính toán dùng</span><span class="v">${fmtN(Lef,2)} m</span>
+        <span>r<sub>min</sub> L${a}x${t}</span><span class="v">${isFinite(r)?fmtN(r/10,2)+' cm':'—'}</span>
+        <span>Độ mảnh L/r</span><span class="v s" style="color:${col(lam<=l1)}">${isFinite(lam)?Math.round(lam):'—'}</span>
+        <span>Giới hạn IS 802 / ASCE 10</span><span class="v">${l1} / ${l2}</span></div>
+        <p class="hint" style="margin:8px 0 0">${okA?'Góc nằm trong 30–60°.':ang<30?'Góc thoải quá: tăng chiều cao khoang hoặc chuyển giằng K/kim cương.':'Góc dốc quá: giảm chiều cao khoang (thêm tầng giằng).'} ${isFinite(lam)?(lam<=l1?'Độ mảnh đạt.':lam<=l2?'Đạt theo ASCE 10, vượt IS 802.':'Độ mảnh vượt: tăng cỡ thép hoặc thêm thanh phụ chia đôi chiều dài.'):''}</p>`};
+    ['#o_h','#o_b'].forEach(s=>$(s).oninput=upd);['#o_ty','#o_sec','#o_kind'].forEach(s=>$(s).onchange=upd);upd();return}
+}
+
 function bindLookup(id){
+  if(id.startsWith('odl')){bindODL(id);return}
   if(id==='rebar'){const upd=()=>{const as=+($('#lk_as').value.replace(',','.'))||0,asm=+($('#lk_asm').value.replace(',','.'))||0;
     const a=[12,14,16,18,20,22,25,28,32].map(d=>{const n=Math.max(2,Math.ceil(as/K.barArea(d)));return `${n}Φ${d} (${Math.round(n*K.barArea(d))})`}).join(' · ');
     const b=[8,10,12,14,16].map(d=>{const s=Math.min(200,Math.floor(1000*K.barArea(d)/asm/10)*10);return s>=70?`Φ${d}a${s}`:null}).filter(Boolean).join(' · ');
