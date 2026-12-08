@@ -46,8 +46,8 @@ button.pri{background:var(--eye);border-color:var(--eye);color:#fff;font-weight:
 </header>
 
 <style>
-.pond{position:relative;height:96px;margin:0 0 16px;border-radius:18px;overflow:hidden;background:linear-gradient(light-dark(#d6e6f0,#3b4a5e) 0 58%,light-dark(#81A1C1,#4C6A8C) 58%)}
-.pond::after{content:"";position:absolute;left:0;right:0;top:56%;height:6px;background:repeating-linear-gradient(90deg,#88C0D0 0 12px,transparent 12px 24px);opacity:.7;animation:wave 2s steps(4) infinite}
+.pond{position:relative;height:96px;margin:0 0 16px;border-radius:18px;overflow:hidden;background:light-dark(#ffffff,#202124);border:1px solid var(--line)}
+.pond::after{content:"";position:absolute;left:0;right:0;bottom:20px;height:6px;background:linear-gradient(light-dark(#535353,#9aa0a6) 0 2px,transparent 2px),repeating-linear-gradient(90deg,transparent 0 18px,light-dark(#9a9a9a,#5f6368) 18px 21px,transparent 21px 44px,light-dark(#9a9a9a,#5f6368) 44px 46px,transparent 46px 70px);background-size:100% 6px,140px 6px;background-repeat:no-repeat,repeat-x;background-position:0 0,0 4px;animation:ground 1.4s steps(7) infinite}
 @keyframes wave{to{background-position:24px 0}}
 .duck{position:absolute;bottom:22px;left:0;width:64px;height:56px;animation:swim 22s linear infinite;z-index:1}
 .duck.baby{width:38px;height:33px;bottom:24px;animation-delay:-1.4s}
@@ -61,9 +61,9 @@ button.pri{background:var(--eye);border-color:var(--eye);color:#fff;font-weight:
 .pond.alert .duck svg{animation:hop .5s ease-in-out infinite}
 .say{position:absolute;top:8px;right:12px;background:var(--card);color:var(--ink);font-size:14px;font-weight:700;padding:4px 12px;border-radius:10px;border:2px solid var(--ink);z-index:2}
 .say:empty{display:none}
-.pond.land{background:linear-gradient(light-dark(#e3ecdf,#3b4a52) 0 74%,light-dark(#A3BE8C,#5f7a52) 74%)}
-.pond.land::after{display:none}
-.pond.land .duck{bottom:24px}.pond.land .duck.baby{bottom:25px}
+@keyframes ground{to{background-position:0 0,-140px 4px}}
+.pond.sleep::after{animation-play-state:paused}
+.pond .duck{bottom:24px}.pond .duck.baby{bottom:25px}
 .pets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-6px 0 16px;font-size:14px;color:var(--mut)}
 .pets button{min-height:40px;padding:0 14px;font-size:15px}
 .pets button[aria-pressed=true]{background:var(--eye);border-color:var(--eye);color:#fff;font-weight:700}
@@ -178,13 +178,13 @@ const $=id=>document.getElementById(id);
 
 /* pixel pets: 11 body rows + 2 feet frames, facing right */
 const PETS={
- duck:{land:false,cry:'Quác!',col:{y:'#EBCB8B',o:'#D08770',k:'#2E3440',w:'#fff6d8'},
+ duck:{land:false,cry:'Quác!',col:{y:'#a3a3a3',o:'#535353',k:'#202124',w:'#e6e6e6'},
   body:["......yyy.....",".....yyyyy....",".....yyykyooo.",".....yyyyyoo..","......yyyy....","y....yyyyy....","yy..yyyyyyy...","yyyyyywwyyyy..",".yyyyyywwyyy..","..yyyyyyyyy...","...yyyyyyy...."],
   feet:["...oo...oo....","....oo.oo....."]},
- dino:{land:true,cry:'Gràoo!',col:{g:'#A3BE8C',d:'#5E8150',k:'#2E3440',w:'#EBF0D8',f:'#5E8150'},
-  body:[".......gggg...","......ggkggg..","......gggggggg","...d..ggggg...","..dgd.gggg....",".dgggggggggg..","gggggggwwgg...","gg.gggggwwg...","....ggggwwg...",".....ggggg....",".....gg.gg...."],
-  feet:[".....ff..ff...","....ff..ff...."]},
- dog:{land:true,cry:'Gâu gâu!',col:{t:'#C9A27E',e:'#8A6A4F',k:'#2E3440',p:'#BF616A',w:'#F2E6D8'},
+ dino:{land:true,cry:'Gràoo!',col:{g:'#8a8a8a',k:'#202124',w:'#d0d0d0',f:'#535353'},
+  body:["..........ggg.",".........gkggg",".........ggg..",".........gg...","........gg....","....gggggg....","..ggggggggg...",".gggwwwwgggg..","gg.gggggggg...","g...gggggg....","....gg..gg...."],
+  feet:["....ff..ff....","...ff....ff..."]},
+ dog:{land:true,cry:'Gâu gâu!',col:{t:'#9a9a9a',e:'#535353',k:'#202124',p:'#6e6e6e',w:'#d6d6d6'},
   body:["..........ee..",".........tttt.",".........ttktk","t........ttttt","t.......tttp..",".t.tttttttt...","..ttttttttt...","..tttwwwttt...","..ttttttttt...","..tt.....tt...","..tt.....tt..."],
   feet:["..ee.....ee...","...ee...ee...."]}};
 let pet=PETS.duck,FR=['',''],fi=0;
