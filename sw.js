@@ -15,6 +15,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.pathname.includes('/nhac-nghi/')) return; // trang Nhắc nghỉ mắt tự chạy riêng, không dùng cache của app
   if (req.mode === 'navigate') {
     // Có mạng thì lấy bản mới; lỗi hoặc mất mạng thì dùng bản đã lưu
     e.respondWith(fetch(req).then(r => {

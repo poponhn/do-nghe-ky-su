@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Tai Nguyen">
+<title>Nhắc nghỉ mắt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, quiet, a tool that stays open all day
+   IDEA: a desk clock with two dials, one for eyes, one for legs
+   PICTURE: two large countdown rings, the working thing itself
+   COLOUR and TYPE: Nord polar night ground, frost blue + aurora green/orange; Be Vietnam Pro
+   LAYOUT: title, two dials side by side (stacked on phone), settings, today's tally */
+:root{color-scheme:light dark;--bg:light-dark(#ECEFF4,#2E3440);--card:light-dark(#fff,#3B4252);--line:light-dark(#D8DEE9,#434C5E);--ink:light-dark(#2E3440,#ECEFF4);--mut:light-dark(#4C566A,#A3ADBF);--eye:#5E81AC;--eye2:#88C0D0;--leg:#A3BE8C;--warn:#D08770;--red:#BF616A}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(20px,4vw,48px) max(5vw,16px)}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:20px;margin:0 0 12px}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--eye2);outline-offset:2px}
+button.pri{background:var(--eye);border-color:var(--eye);color:#fff;font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:20px}
+.sub{color:var(--mut);margin:6px 0 0}
+.state{font-size:14px;color:var(--mut)}
+</style>
+<header class="top">
+  <div>
+    <h1>Nhắc nghỉ mắt</h1>
+    <p class="sub" id="sub">Bấm Bắt đầu để chạy. Để tab này mở suốt buổi làm việc.</p>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="pri" id="runBtn">Bắt đầu</button>
+    <button id="testBtn">Thử nhắc</button>
+  </div>
+</header>
+
+<style>
+.pond{position:relative;height:96px;margin:0 0 16px;border-radius:18px;overflow:hidden;background:linear-gradient(light-dark(#d6e6f0,#3b4a5e) 0 58%,light-dark(#81A1C1,#4C6A8C) 58%)}
+.pond::after{content:"";position:absolute;left:0;right:0;top:56%;height:6px;background:repeating-linear-gradient(90deg,#88C0D0 0 12px,transparent 12px 24px);opacity:.7;animation:wave 2s steps(4) infinite}
+@keyframes wave{to{background-position:24px 0}}
+.duck{position:absolute;bottom:22px;left:0;width:64px;height:56px;animation:swim 22s linear infinite;z-index:1}
+.duck.baby{width:38px;height:33px;bottom:24px;animation-delay:-1.4s}
+.duck .flip{width:100%;height:100%;animation:face 22s linear infinite;animation-delay:inherit}
+.duck svg{width:100%;height:100%;image-rendering:pixelated;shape-rendering:crispEdges;animation:bob .6s steps(2) infinite}
+@keyframes swim{0%{left:2%}50%{left:calc(98% - 64px)}100%{left:2%}}
+@keyframes face{0%,49.9%{transform:scaleX(1)}50%,100%{transform:scaleX(-1)}}
+@keyframes bob{50%{transform:translateY(2px)}}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-22px)}}
+.pond.sleep .duck,.pond.sleep .duck .flip,.pond.sleep .duck svg{animation-play-state:paused}
+.pond.alert .duck svg{animation:hop .5s ease-in-out infinite}
+.say{position:absolute;top:8px;right:12px;background:var(--card);color:var(--ink);font-size:14px;font-weight:700;padding:4px 12px;border-radius:10px;border:2px solid var(--ink);z-index:2}
+.say:empty{display:none}
+.pond.land{background:linear-gradient(light-dark(#e3ecdf,#3b4a52) 0 74%,light-dark(#A3BE8C,#5f7a52) 74%)}
+.pond.land::after{display:none}
+.pond.land .duck{bottom:24px}.pond.land .duck.baby{bottom:25px}
+.pets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-6px 0 16px;font-size:14px;color:var(--mut)}
+.pets button{min-height:40px;padding:0 14px;font-size:15px}
+.pets button[aria-pressed=true]{background:var(--eye);border-color:var(--eye);color:#fff;font-weight:700}
+</style>
+<div class="pond sleep" id="pond" aria-hidden="true">
+  <div class="duck"><div class="flip"><svg class="px" viewBox="0 0 14 12"></svg></div></div>
+  <div class="duck baby"><div class="flip"><svg class="px" viewBox="0 0 14 12"></svg></div></div>
+  <div class="say" id="say">Zzz…</div>
+</div>
+<div class="pets" role="group" aria-label="Chọn bạn đồng hành">Bạn đồng hành:
+  <button data-pet="duck">Vịt</button><button data-pet="dino">Khủng long</button><button data-pet="dog">Chó</button>
+</div>
+
+<style>
+.dials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.dial{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:grid;justify-items:center;gap:6px;text-align:center}
+.ring{width:min(240px,100%);aspect-ratio:1;position:relative}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:grid;place-content:center}
+.ring .num{font-size:clamp(34px,6vw,48px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.ring .lab{font-size:14px;color:var(--mut);margin-top:6px}
+.dial h2{margin:6px 0 0}
+.dial p{margin:0;color:var(--mut);font-size:14px}
+.off{opacity:.45}
+@media(max-width:600px){.dials{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="dials">
+  <div class="dial" id="d-eye">
+    <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="7"/><circle id="arc-eye" cx="50" cy="50" r="44" fill="none" stroke="var(--eye)" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100"/></svg>
+      <div class="t"><div class="num" id="n-eye">20:00</div><div class="lab">tới lần nghỉ mắt</div></div></div>
+    <h2>Nghỉ mắt 20-20-20</h2>
+    <p>Nhìn xa khoảng 6 m trong 20 giây</p>
+  </div>
+  <div class="dial" id="d-leg">
+    <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="7"/><circle id="arc-leg" cx="50" cy="50" r="44" fill="none" stroke="var(--leg)" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100"/></svg>
+      <div class="t"><div class="num" id="n-leg">50:00</div><div class="lab">tới lần đứng dậy</div></div></div>
+    <h2>Đứng dậy vận động</h2>
+    <p>Đi lại, giãn vai gáy vài phút</p>
+  </div>
+</section>
+
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 24px}
+label.row{display:flex;align-items:center;gap:10px;min-height:44px}
+label.row input[type=checkbox]{width:22px;height:22px;accent-color:var(--eye)}
+.field{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.field input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;width:100%}
+.note{font-size:14px;color:var(--mut);margin:12px 0 0}
+.note b{color:var(--ink)}
+</style>
+<section class="panel">
+  <h2>Cài đặt</h2>
+  <div class="grid">
+    <label class="row"><input type="checkbox" id="onEye" checked> Nhắc nghỉ mắt</label>
+    <label class="field">Mỗi bao nhiêu phút<input type="number" id="minEye" min="5" max="120" value="20"></label>
+    <label class="row"><input type="checkbox" id="onLeg" checked> Nhắc đứng dậy</label>
+    <label class="field">Mỗi bao nhiêu phút<input type="number" id="minLeg" min="15" max="180" value="50"></label>
+    <label class="row"><input type="checkbox" id="onHours" checked> Chỉ nhắc trong giờ làm</label>
+    <label class="field">Từ<input type="time" id="hFrom" value="08:00"></label>
+    <label class="field">Đến<input type="time" id="hTo" value="17:30"></label>
+    <label class="row"><input type="checkbox" id="onLunch" checked> Nghỉ trưa 12:00–13:00 không nhắc</label>
+    <label class="row"><input type="checkbox" id="onSound" checked> Phát tiếng chuông</label>
+    <label class="field">Hoãn bao nhiêu phút<input type="number" id="minSnooze" min="1" max="30" value="5"></label>
+  </div>
+  <p class="note" id="notifNote"></p>
+  <button class="pri" id="notifBtn" style="margin-top:10px">Bật thông báo Windows</button>
+</section>
+
+<style>
+.tally{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0;padding:0;list-style:none}
+.tally b{font-size:24px;font-variant-numeric:tabular-nums;margin-right:6px}
+</style>
+<section class="panel">
+  <h2>Hôm nay</h2>
+  <ul class="tally">
+    <li><b id="cEye">0</b>lần nghỉ mắt</li>
+    <li><b id="cLeg">0</b>lần đứng dậy</li>
+    <li><b id="cSkip">0</b>lần bỏ qua / lỡ</li>
+  </ul>
+  <p class="note" id="gapNote"></p>
+</section>
+
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:color-mix(in srgb,#2E3440 82%,transparent);display:none;place-items:center;padding:16px;z-index:9}
+.ov.show{display:grid}
+.box{background:var(--card);color:var(--ink);border-radius:20px;padding:28px;max-width:440px;width:100%;text-align:center;border-top:8px solid var(--eye)}
+.box h2{font-size:28px;line-height:1.1;margin:0 0 8px}
+.box p{margin:0 0 18px;color:var(--mut)}
+.big{font-size:64px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;margin:6px 0 18px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovT">
+  <div class="box" id="box">
+    <svg class="px" viewBox="0 0 14 12" style="width:84px;height:72px;image-rendering:pixelated;shape-rendering:crispEdges;animation:hop .6s ease-in-out infinite"></svg>
+    <h2 id="ovT">Tới giờ nghỉ mắt</h2>
+    <p id="ovP">Nhìn ra xa khoảng 6 m trong 20 giây.</p>
+    <div class="big" id="ovC" hidden>20</div>
+    <div class="acts">
+      <button class="pri" id="bDo">Bắt đầu nghỉ</button>
+      <button id="bSnooze">Hoãn 5 phút</button>
+      <button id="bSkip">Bỏ qua</button>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+
+/* pixel pets: 11 body rows + 2 feet frames, facing right */
+const PETS={
+ duck:{land:false,cry:'Quác!',col:{y:'#EBCB8B',o:'#D08770',k:'#2E3440',w:'#fff6d8'},
+  body:["......yyy.....",".....yyyyy....",".....yyykyooo.",".....yyyyyoo..","......yyyy....","y....yyyyy....","yy..yyyyyyy...","yyyyyywwyyyy..",".yyyyyywwyyy..","..yyyyyyyyy...","...yyyyyyy...."],
+  feet:["...oo...oo....","....oo.oo....."]},
+ dino:{land:true,cry:'Gràoo!',col:{g:'#A3BE8C',d:'#5E8150',k:'#2E3440',w:'#EBF0D8',f:'#5E8150'},
+  body:[".......gggg...","......ggkggg..","......gggggggg","...d..ggggg...","..dgd.gggg....",".dgggggggggg..","gggggggwwgg...","gg.gggggwwg...","....ggggwwg...",".....ggggg....",".....gg.gg...."],
+  feet:[".....ff..ff...","....ff..ff...."]},
+ dog:{land:true,cry:'Gâu gâu!',col:{t:'#C9A27E',e:'#8A6A4F',k:'#2E3440',p:'#BF616A',w:'#F2E6D8'},
+  body:["..........ee..",".........tttt.",".........ttktk","t........ttttt","t.......tttp..",".t.tttttttt...","..ttttttttt...","..tttwwwttt...","..ttttttttt...","..tt.....tt...","..tt.....tt..."],
+  feet:["..ee.....ee...","...ee...ee...."]}};
+let pet=PETS.duck,FR=['',''],fi=0;
+const frame=(p,f)=>p.body.concat(p.feet[f]).map((r,y)=>[...r].map((c,x)=>p.col[c]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${p.col[c]}"/>`:'').join('')).join('');
+const ducks=[...document.querySelectorAll('svg.px')];
+const drawDucks=()=>ducks.forEach(s=>s.innerHTML=FR[fi]);
+function setPet(k){if(!PETS[k])k='duck';pet=PETS[k];S.pet=k;FR=[frame(pet,0),frame(pet,1)];drawDucks();
+  $('pond').classList.toggle('land',pet.land);
+  document.querySelectorAll('.pets button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pet===k))}
+document.querySelectorAll('.pets button').forEach(b=>b.onclick=()=>{setPet(b.dataset.pet);save()});
+setInterval(()=>{if(!$('pond').classList.contains('sleep')){fi^=1;drawDucks()}},300);
+function duckSay(t,alert){$('say').textContent=t;$('pond').classList.toggle('alert',!!alert)}
+const KEY='nhacnghi-v1';
+const S={onEye:true,minEye:20,onLeg:true,minLeg:50,onHours:true,hFrom:'08:00',hTo:'17:30',onLunch:true,onSound:true,minSnooze:5};
+const T={running:false,next:{eye:0,leg:0},due:null,count:{day:'',eye:0,leg:0,skip:0}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');Object.assign(S,o.S||{});if(o.c&&o.c.day===today())T.count=o.c}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({S,c:T.count}))}catch(e){}}
+load();if(T.count.day!==today())T.count={day:today(),eye:0,leg:0,skip:0};
+
+const chk=['onEye','onLeg','onHours','onLunch','onSound'],num=['minEye','minLeg','minSnooze'],tim=['hFrom','hTo'];
+chk.forEach(k=>{$(k).checked=S[k];$(k).onchange=()=>{S[k]=$(k).checked;save();render()}});
+num.forEach(k=>{$(k).value=S[k];$(k).onchange=()=>{const v=Math.max(+$(k).min,Math.min(+$(k).max,parseInt($(k).value)||S[k]));S[k]=v;$(k).value=v;save();if(k!=='minSnooze'&&T.running)reset(k==='minEye'?'eye':'leg');$('bSnooze').textContent='Hoãn '+S.minSnooze+' phút';render()}});
+tim.forEach(k=>{$(k).value=S[k];$(k).onchange=()=>{S[k]=$(k).value||S[k];save();render()}});
+$('bSnooze').textContent='Hoãn '+S.minSnooze+' phút';
+
+const mins=t=>{const[a,b]=t.split(':').map(Number);return a*60+b};
+function inHours(){const d=new Date(),m=d.getHours()*60+d.getMinutes();
+  if(S.onLunch&&m>=720&&m<780)return false;
+  if(!S.onHours)return true;return m>=mins(S.hFrom)&&m<mins(S.hTo)}
+const per=k=>(k==='eye'?S.minEye:S.minLeg)*60000;
+function reset(k){T.next[k]=Date.now()+per(k)}
+
+/* sound: AudioContext is created on the Start click, so later beeps are allowed */
+let ac=null;
+function beep(kind){if(!S.onSound||!ac)return;try{if(ac.state==='suspended')ac.resume();
+  const notes=kind==='eye'?[660,880]:[523,659,784];
+  notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.22;
+    o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.4);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.45)})}catch(e){}}
+
+/* Windows notification when the browser allows it here */
+let canNotify=false;
+async function askNotify(){try{if(!('Notification'in window))return;
+  if(Notification.permission==='default')await Notification.requestPermission();
+  canNotify=Notification.permission==='granted'}catch(e){canNotify=false}notifNote()}
+function notifNote(){$('notifBtn').hidden=canNotify;$('notifNote').innerHTML=canNotify
+  ?'<b>Thông báo Windows: đang bật.</b> Thu nhỏ Edge vẫn hiện thông báo góc màn hình.'
+  :'<b>Thông báo Windows: CHƯA BẬT.</b> Bấm nút bên dưới, Edge hỏi thì chọn Allow. Nếu Edge không hỏi: bấm chữ (i) File trên thanh địa chỉ, chỉnh Notifications thành Allow, rồi F5.'}
+function notify(kind){if(!canNotify)return;try{const n=new Notification(kind==='eye'?'Nghỉ mắt 20 giây':'Đứng dậy vận động',
+  {body:kind==='eye'?'Nhìn ra xa khoảng 6 m trong 20 giây.':'Đi lại, giãn vai gáy vài phút.',tag:'nhacnghi',requireInteraction:true});
+  n.onclick=()=>{window.focus();n.close()}}catch(e){}}
+
+/* title blink while a reminder waits */
+let blink=null;const baseTitle=document.title;
+function startBlink(txt){stopBlink();let on=false;blink=setInterval(()=>{document.title=(on=!on)?'⏰ '+txt:baseTitle},900)}
+function stopBlink(){clearInterval(blink);blink=null;document.title=baseTitle}
+
+let cd=null;
+function fire(kind){T.due=kind;T.dueAt=Date.now();const eye=kind==='eye';
+  $('box').style.borderTopColor=eye?'var(--eye)':'var(--leg)';
+  $('ovT').textContent=eye?'Tới giờ nghỉ mắt':'Tới giờ đứng dậy';
+  $('ovP').textContent=eye?'Nhìn ra xa khoảng 6 m trong 20 giây. Chớp mắt vài lần.':'Đứng lên đi lại, giãn vai gáy, uống ngụm nước.';
+  $('bDo').textContent=eye?'Bắt đầu nghỉ':'Xong rồi';$('ovC').hidden=true;
+  [$('bDo'),$('bSnooze'),$('bSkip')].forEach(b=>b.disabled=false);
+  $('ov').classList.add('show');$('bDo').focus();
+  beep(kind);notify(kind);startBlink(eye?'Nghỉ mắt':'Đứng dậy');duckSay(pet.cry+(eye?' Nghỉ mắt đi':' Đứng dậy coi'),true)}
+function close(){clearInterval(cd);cd=null;T.due=null;$('ov').classList.remove('show');stopBlink();duckSay('',false);save();render()}
+$('bDo').onclick=()=>{const k=T.due;if(!k)return;
+  if(k==='eye'&&!cd){let s=20;$('ovC').hidden=false;$('ovC').textContent=s;$('ovP').textContent='Nhìn ra xa nha. Đếm ngược:';
+    $('bDo').disabled=true;$('bSnooze').disabled=true;stopBlink();
+    cd=setInterval(()=>{s--;$('ovC').textContent=s;if(s<=0){T.count.eye++;reset('eye');beep('eye');close()}},1000);return}
+  if(k==='leg'){T.count.leg++;reset('leg');
+    /* standing up also rests the eyes */
+    if(T.next.eye-Date.now()<per('eye')/2)reset('eye')}
+  close()};
+$('bSnooze').onclick=()=>{const k=T.due;if(!k)return;T.next[k]=Date.now()+S.minSnooze*60000;close()};
+$('bSkip').onclick=()=>{const k=T.due;if(!k)return;T.count.skip++;reset(k);close()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&T.due&&!cd)$('bSnooze').click()});
+
+$('runBtn').onclick=async()=>{
+  if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  T.running=!T.running;
+  if(T.running){reset('eye');reset('leg');await askNotify()}else if(T.due)close();
+  render()};
+$('testBtn').onclick=async()=>{if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  await askNotify();fire('eye')};
+
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(s/60);return(m<10?'0':'')+m+':'+String(s%60).padStart(2,'0')};
+function render(){const now=Date.now(),work=inHours();
+  $('runBtn').textContent=T.running?'Tạm dừng':'Bắt đầu';
+  $('sub').textContent=!T.running?'Đang tạm dừng. Bấm Bắt đầu để chạy, để tab này mở suốt buổi làm việc.'
+    :work?(canNotify?'Đang chạy, thông báo Windows đang bật.':'Đang chạy, nhưng THÔNG BÁO WINDOWS CHƯA BẬT: ở app khác sẽ không thấy nhắc.'):'Ngoài giờ làm hoặc giờ nghỉ trưa, tạm không nhắc.';
+  [['eye','onEye'],['leg','onLeg']].forEach(([k,on])=>{
+    const left=T.running?T.next[k]-now:per(k),p=Math.max(0,Math.min(100,left/per(k)*100));
+    $('n-'+k).textContent=S[on]?fmt(left):'Tắt';
+    $('arc-'+k).setAttribute('stroke-dasharray',(S[on]?p:0)+' 100');
+    $('d-'+k).classList.toggle('off',!S[on]||!T.running||!work)});
+  const asleep=!T.running||!work;$('pond').classList.toggle('sleep',asleep);
+  if(!T.due)$('say').textContent=asleep?'Zzz…':'';
+  $('cEye').textContent=T.count.eye;$('cLeg').textContent=T.count.leg;$('cSkip').textContent=T.count.skip}
+
+let last=Date.now(),gap={max:0,at:''};
+function tick(){const now=Date.now(),g=now-last;
+  try{const c='Notification'in window&&Notification.permission==='granted';if(c!==canNotify){canNotify=c;notifNote()}}catch(e){}
+  if(T.count.day!==today()){T.count={day:today(),eye:0,leg:0,skip:0};save()}
+  if(T.running){
+    /* record how long the browser held this tab still, to show the user */
+    if(g>90000&&g>gap.max){gap.max=g;const d=new Date(last);gap.at=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+    /* only a long sleep (computer off/sleeping 30+ min) starts fresh; shorter delays fire right away */
+    if(g>30*60000){reset('eye');reset('leg')}
+    if(!inHours()){reset('eye');reset('leg')}
+    else if(T.due&&!cd&&now-T.dueAt>3*60000){const k=T.due;T.count.skip++;reset(k);close()}
+    else if(!T.due){
+      if(S.onLeg&&now>=T.next.leg)fire('leg');
+      else if(S.onEye&&now>=T.next.eye)fire('eye')}}
+  last=now;render();
+  $('gapNote').textContent=gap.max?`Trình duyệt đã cho tab này "ngủ" lâu nhất ${Math.round(gap.max/60000)} phút (từ ${gap.at}). Nếu số này lớn, làm theo hướng dẫn chống ngủ tab.`:''}
+/* tick from a worker: background tabs slow down page timers, worker messages keep coming */
+let worker=null;
+try{worker=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000)'],{type:'text/javascript'})));worker.onmessage=tick}catch(e){}
+setInterval(tick,1000);
+document.addEventListener('visibilitychange',tick);
+window.addEventListener('focus',tick);
+/* holding a Web Lock asks the browser not to freeze this tab */
+let locked=false;
+function keepAwake(){if(locked||!navigator.locks)return;try{navigator.locks.request('nhacnghi-keepawake',()=>new Promise(()=>{})).catch(()=>{});locked=true}catch(e){}}
+$('runBtn').addEventListener('click',keepAwake);
+$('notifBtn').onclick=async()=>{await askNotify();if(canNotify)notify('eye')};
+try{canNotify='Notification'in window&&Notification.permission==='granted'}catch(e){}
+setPet(S.pet);notifNote();render();
+}
+</script>
+</body>
+</html>
