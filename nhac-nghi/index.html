@@ -244,7 +244,7 @@ function startBlink(txt){stopBlink();let on=false;blink=setInterval(()=>{documen
 function stopBlink(){clearInterval(blink);blink=null;document.title=baseTitle}
 
 let cd=null;
-function fire(kind){T.due=kind;T.dueAt=Date.now();const eye=kind==='eye';
+function fire(kind){T.due=kind;T.dueAt=Date.now();reset(kind);const eye=kind==='eye';
   $('box').style.borderTopColor=eye?'var(--eye)':'var(--leg)';
   $('ovT').textContent=eye?'Tới giờ nghỉ mắt':'Tới giờ đứng dậy';
   $('ovP').textContent=eye?'Nhìn ra xa khoảng 6 m trong 20 giây. Chớp mắt vài lần.':'Đứng lên đi lại, giãn vai gáy, uống ngụm nước.';
@@ -256,13 +256,13 @@ function close(){clearInterval(cd);cd=null;T.due=null;$('ov').classList.remove('
 $('bDo').onclick=()=>{const k=T.due;if(!k)return;
   if(k==='eye'&&!cd){let s=20;$('ovC').hidden=false;$('ovC').textContent=s;$('ovP').textContent='Nhìn ra xa nha. Đếm ngược:';
     $('bDo').disabled=true;$('bSnooze').disabled=true;stopBlink();
-    cd=setInterval(()=>{s--;$('ovC').textContent=s;if(s<=0){T.count.eye++;reset('eye');beep('eye');close()}},1000);return}
-  if(k==='leg'){T.count.leg++;reset('leg');
+    cd=setInterval(()=>{s--;$('ovC').textContent=s;if(s<=0){T.count.eye++;beep('eye');close()}},1000);return}
+  if(k==='leg'){T.count.leg++;
     /* standing up also rests the eyes */
     if(T.next.eye-Date.now()<per('eye')/2)reset('eye')}
   close()};
 $('bSnooze').onclick=()=>{const k=T.due;if(!k)return;T.next[k]=Date.now()+S.minSnooze*60000;close()};
-$('bSkip').onclick=()=>{const k=T.due;if(!k)return;T.count.skip++;reset(k);close()};
+$('bSkip').onclick=()=>{const k=T.due;if(!k)return;T.count.skip++;close()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&T.due&&!cd)$('bSnooze').click()});
 
 $('runBtn').onclick=async()=>{
@@ -297,7 +297,7 @@ function tick(){const now=Date.now(),g=now-last;
     /* only a long sleep (computer off/sleeping 30+ min) starts fresh; shorter delays fire right away */
     if(g>30*60000){reset('eye');reset('leg')}
     if(!inHours()){reset('eye');reset('leg')}
-    else if(T.due&&!cd&&now-T.dueAt>3*60000){const k=T.due;T.count.skip++;reset(k);close()}
+    else if(T.due&&!cd&&now-T.dueAt>3*60000){T.count.skip++;close()}
     else if(!T.due){
       if(S.onLeg&&now>=T.next.leg)fire('leg');
       else if(S.onEye&&now>=T.next.eye)fire('eye')}}
